@@ -15,10 +15,10 @@ LICENSE_COMB=	multi
 LICENSE_FILE_BSD2CLAUSE=	${WRKSRC}/LICENSE
 LICENSE_FILE_BSD3CLAUSE=	${WRKSRC}/src/main/native/LICENSE
 
-USES=		java
+USES=		java:build
 USE_GITHUB=	yes
 GH_ACCOUNT=	luben
-JAVA_VERSION=	8+
+JAVA_VERSION=	25+
 USE_LDCONFIG=	yes
 
 PLIST_SUB=	DISTVERSION="${DISTVERSION}"
@@ -28,6 +28,7 @@ OPTIONS_DEFINE=	DOCS
 
 do-build:
 	@${MKDIR} ${WRKDIR}/gensrc/com/github/luben/zstd/util \
+		${WRKDIR}/classes/META-INF/versions/22 \
 		${WRKDIR}/classes/freebsd/${ARCH}
 	@${PRINTF} 'package com.github.luben.zstd.util;\n\npublic class ZstdVersion {\n\tpublic static final String VERSION = "%s";\n}\n' \
 		"${DISTVERSION}" \
@@ -38,6 +39,10 @@ do-build:
 		${WRKSRC}/src/main/java/com/github/luben/zstd/*.java \
 		${WRKSRC}/src/main/java/com/github/luben/zstd/util/*.java \
 		${WRKDIR}/gensrc/com/github/luben/zstd/util/ZstdVersion.java
+	${JAVAC} --release 22 -encoding UTF-8 -Xlint:unchecked \
+		-classpath ${DISTDIR}/annotations-24.1.0.jar:${WRKDIR}/classes \
+		-d ${WRKDIR}/classes/META-INF/versions/22 \
+		${WRKSRC}/src/main/java22/com/github/luben/zstd/*.java
 	${CC} ${CFLAGS} -fPIC -shared -std=c99 -DZSTD_MULTITHREAD=1 \
 		-I${JAVA_HOME}/include -I${JAVA_HOME}/include/freebsd \
 		-I${WRKSRC}/src/main/native -I${WRKSRC}/src/main/native/common \
@@ -50,7 +55,7 @@ do-build:
 		${WRKSRC}/src/main/native/decompress/*.[cS] \
 		${WRKSRC}/src/main/native/dictBuilder/*.c
 	${STRIP_CMD} ${WRKDIR}/classes/freebsd/${ARCH}/libzstd-jni-${DISTVERSION}.so
-	@${PRINTF} 'Manifest-Version: 1.0\nAutomatic-Module-Name: com.github.luben.zstd_jni\nBundle-ManifestVersion: 2\nBundle-Name: zstd-jni\nBundle-SymbolicName: com.github.luben.zstd-jni\nBundle-Version: %s\nBundle-Vendor: com.github.luben\nBundle-License: https://opensource.org/licenses/BSD-2-Clause\nExport-Package: com.github.luben.zstd;version="%s",\n com.github.luben.zstd.util;version="%s"\n' \
+	@${PRINTF} 'Manifest-Version: 1.0\nMulti-Release: true\nAutomatic-Module-Name: com.github.luben.zstd_jni\nBundle-ManifestVersion: 2\nBundle-Name: zstd-jni\nBundle-SymbolicName: com.github.luben.zstd-jni\nBundle-Version: %s\nBundle-Vendor: com.github.luben\nBundle-License: https://opensource.org/licenses/BSD-2-Clause\nExport-Package: com.github.luben.zstd;version="%s",\n com.github.luben.zstd.util;version="%s"\n' \
 		"${PORTVERSION}" "${PORTVERSION}" "${PORTVERSION}" \
 		> ${WRKDIR}/MANIFEST.MF
 	${JAR} cfm ${WRKDIR}/zstd-jni-${DISTVERSION}.jar ${WRKDIR}/MANIFEST.MF \
@@ -85,5 +90,7 @@ do-test:
 	${JAVAC} -classpath ${STAGEDIR}${JAVAJARDIR}/zstd-jni.jar \
 		-d ${WRKDIR}/testclasses ${WRKDIR}/testclasses/SmokeTest.java
 	${JAVA} -classpath ${WRKDIR}/testclasses:${STAGEDIR}${JAVAJARDIR}/zstd-jni.jar SmokeTest
+	${JAVA} -Djdk.util.jar.enableMultiRelease=false \
+		-classpath ${WRKDIR}/testclasses:${STAGEDIR}${JAVAJARDIR}/zstd-jni.jar SmokeTest
 
 .include <bsd.port.mk>
