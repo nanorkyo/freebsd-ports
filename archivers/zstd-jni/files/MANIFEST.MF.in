@@ -1,0 +1,11 @@
+Manifest-Version: 1.0
+Multi-Release: true
+Automatic-Module-Name: com.github.luben.zstd_jni
+Bundle-ManifestVersion: 2
+Bundle-Name: zstd-jni
+Bundle-SymbolicName: com.github.luben.zstd-jni
+Bundle-Version: %%PORTVERSION%%
+Bundle-Vendor: com.github.luben
+Bundle-License: https://opensource.org/licenses/BSD-2-Clause
+Export-Package: com.github.luben.zstd;version="%%PORTVERSION%%",
+ com.github.luben.zstd.util;version="%%PORTVERSION%%"

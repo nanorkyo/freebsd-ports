@@ -21,6 +21,10 @@ GH_ACCOUNT=	luben
 JAVA_VERSION=	25+
 USE_LDCONFIG=	yes
 
+SUB_FILES=	MANIFEST.MF SmokeTest.java ZstdVersion.java
+SUB_LIST=	DISTVERSION="${DISTVERSION}" \
+		PORTVERSION="${PORTVERSION}"
+
 PLIST_SUB=	DISTVERSION="${DISTVERSION}"
 PORTDOCS=	*
 
@@ -30,9 +34,8 @@ do-build:
 	@${MKDIR} ${WRKDIR}/gensrc/com/github/luben/zstd/util \
 		${WRKDIR}/classes/META-INF/versions/22 \
 		${WRKDIR}/classes/freebsd/${ARCH}
-	@${PRINTF} 'package com.github.luben.zstd.util;\n\npublic class ZstdVersion {\n\tpublic static final String VERSION = "%s";\n}\n' \
-		"${DISTVERSION}" \
-		> ${WRKDIR}/gensrc/com/github/luben/zstd/util/ZstdVersion.java
+	${CP} ${WRKDIR}/ZstdVersion.java \
+		${WRKDIR}/gensrc/com/github/luben/zstd/util/ZstdVersion.java
 	${JAVAC} --release 8 -encoding UTF-8 -Xlint:unchecked \
 		-classpath ${DISTDIR}/annotations-24.1.0.jar \
 		-d ${WRKDIR}/classes \
@@ -55,9 +58,6 @@ do-build:
 		${WRKSRC}/src/main/native/decompress/*.[cS] \
 		${WRKSRC}/src/main/native/dictBuilder/*.c
 	${STRIP_CMD} ${WRKDIR}/classes/freebsd/${ARCH}/libzstd-jni-${DISTVERSION}.so
-	@${PRINTF} 'Manifest-Version: 1.0\nMulti-Release: true\nAutomatic-Module-Name: com.github.luben.zstd_jni\nBundle-ManifestVersion: 2\nBundle-Name: zstd-jni\nBundle-SymbolicName: com.github.luben.zstd-jni\nBundle-Version: %s\nBundle-Vendor: com.github.luben\nBundle-License: https://opensource.org/licenses/BSD-2-Clause\nExport-Package: com.github.luben.zstd;version="%s",\n com.github.luben.zstd.util;version="%s"\n' \
-		"${PORTVERSION}" "${PORTVERSION}" "${PORTVERSION}" \
-		> ${WRKDIR}/MANIFEST.MF
 	${JAR} cfm ${WRKDIR}/zstd-jni-${DISTVERSION}.jar ${WRKDIR}/MANIFEST.MF \
 		-C ${WRKDIR}/classes .
 
@@ -85,10 +85,8 @@ do-install-DOCS-on:
 
 do-test:
 	@${MKDIR} ${WRKDIR}/testclasses
-	@${PRINTF} 'import com.github.luben.zstd.Zstd;\nimport java.nio.charset.StandardCharsets;\npublic class SmokeTest {\n  public static void main(String[] args) {\n    byte[] src = "Hello zstd-jni on FreeBSD!".repeat(100).getBytes(StandardCharsets.UTF_8);\n    byte[] cmp = Zstd.compress(src);\n    byte[] dec = Zstd.decompress(cmp, src.length);\n    if (!java.util.Arrays.equals(src, dec)) throw new AssertionError("Mismatch");\n    System.out.println("zstd-jni OK: " + src.length + " -> " + cmp.length + " -> " + dec.length);\n  }\n}\n' \
-		> ${WRKDIR}/testclasses/SmokeTest.java
 	${JAVAC} -classpath ${STAGEDIR}${JAVAJARDIR}/zstd-jni.jar \
-		-d ${WRKDIR}/testclasses ${WRKDIR}/testclasses/SmokeTest.java
+		-d ${WRKDIR}/testclasses ${WRKDIR}/SmokeTest.java
 	${JAVA} -classpath ${WRKDIR}/testclasses:${STAGEDIR}${JAVAJARDIR}/zstd-jni.jar SmokeTest
 	${JAVA} -Djdk.util.jar.enableMultiRelease=false \
 		-classpath ${WRKDIR}/testclasses:${STAGEDIR}${JAVAJARDIR}/zstd-jni.jar SmokeTest

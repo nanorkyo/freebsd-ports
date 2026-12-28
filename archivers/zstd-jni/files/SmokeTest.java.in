@@ -1,0 +1,15 @@
+import com.github.luben.zstd.Zstd;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+public class SmokeTest {
+	public static void main(String[] args) {
+		byte[] src = "Hello zstd-jni on FreeBSD!".repeat(100).getBytes(StandardCharsets.UTF_8);
+		byte[] cmp = Zstd.compress(src);
+		byte[] dec = Zstd.decompress(cmp, src.length);
+		if (!Arrays.equals(src, dec)) {
+			throw new AssertionError("Mismatch");
+		}
+		System.out.println("zstd-jni OK: " + src.length + " -> " + cmp.length + " -> " + dec.length);
+	}
+}
