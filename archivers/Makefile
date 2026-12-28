@@ -314,6 +314,7 @@
     SUBDIR += zopfli
     SUBDIR += zpaqfranz
     SUBDIR += zstd
+    SUBDIR += zstd-jni
     SUBDIR += zstr
     SUBDIR += zutils
 
