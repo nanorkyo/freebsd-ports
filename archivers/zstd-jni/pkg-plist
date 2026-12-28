@@ -1,0 +1,3 @@
+%%JAVAJARDIR%%/zstd-jni-%%DISTVERSION%%.jar
+%%JAVAJARDIR%%/zstd-jni.jar
+lib/libzstd-jni-%%DISTVERSION%%.so

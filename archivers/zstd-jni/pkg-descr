@@ -1,0 +1,2 @@
+JNI bindings for Zstd native library that provides fast and high
+compression lossless algorithm for Java and all JVM languages.

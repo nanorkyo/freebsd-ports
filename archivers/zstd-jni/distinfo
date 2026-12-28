@@ -1,0 +1,5 @@
+TIMESTAMP = 1798471520
+SHA256 (annotations-24.1.0.jar) = 27a770dc7ce50500918bb8c3c0660c98290630ec796b5e3cf6b90f403b3033c6
+SIZE (annotations-24.1.0.jar) = 30570
+SHA256 (luben-zstd-jni-v1.6.0-3_GH0.tar.gz) = e00e8663304ab131aac2a31000778003adcd940f51f67eb635a47e8a0920cc3b
+SIZE (luben-zstd-jni-v1.6.0-3_GH0.tar.gz) = 10604112
